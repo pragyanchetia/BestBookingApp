@@ -1,10 +1,10 @@
- <div align="center">
+<div align="center">
 
 # BestBookingApp
 
-### A Full-Stack Hotel Discovery and Booking Platform
+### A Full-Stack Hotel Discovery, Booking, and Property Owner Management Platform
 
-**Search stays, explore hotel details, manage listings, and review your bookings in one application.**
+**Search stays, explore hotel details, book with Stripe, manage listings, and operate your hospitality portfolio from the Hotel Owner Dashboard.**
 
 [![Live Demo](https://img.shields.io/badge/Live-Demo-2ea44f?style=for-the-badge)](https://bestbooking.onrender.com/)
 
@@ -23,119 +23,110 @@
 
 **Explore the deployed application:** [BestBookingApp — Live Website](https://bestbooking.onrender.com/)
 
-Visit the live website to explore hotel listings, try the search experience, and navigate the booking and hotel management features.
-
 ---
 
 ## Overview
 
-BestBookingApp is a full-stack hotel discovery and booking platform inspired by modern travel-booking applications. It combines a responsive React and TypeScript frontend with a Node.js and Express backend, using MongoDB for data storage.
+BestBookingApp is a full-stack hotel discovery, reservation, and property-owner management platform built with React, TypeScript, Node.js, Express, and MongoDB.
 
-The application allows visitors to discover accommodation options, filter hotel listings, explore individual hotel details, and proceed through a booking flow. Authenticated users can manage their hotel listings and review their bookings.
+Visitors can search accommodation options, filter and sort hotel listings, explore individual hotel details, and book stays using Stripe PaymentIntents. Authenticated users can manage their personal bookings (`My Bookings`), manage their hotel listings (`My Hotels`), and access a comprehensive **Hotel Owner Dashboard** (`/owner-dashboard`) with real-time property performance, reservation management, revenue analytics, transaction history, and downloadable CSV financial reports.
 
-The project demonstrates full-stack web development concepts, including REST API integration, authentication, database modeling, image uploads, form handling, and end-to-end testing.
+---
 
 ## Features
 
-- **Hotel Search:** Search for accommodation using the search form.
-- **Filtering and Pagination:** Refine hotel results by price, star rating, hotel type, and facilities, and navigate through paginated listings.
-- **Hotel Details:** Explore individual hotel listings, including descriptions, images, facilities, and other available information.
-- **Booking Flow:** Enter guest information and review booking details.
-- **User Authentication:** Register, sign in, sign out, and access protected API routes.
-- **Booking Management:** View personal booking information.
-- **Hotel Management:** Create and edit hotel listings, including details, facilities, guest capacity, and images.
-- **Image Uploads:** Integrate Cloudinary for hotel image storage and management.
-- **Payment Integration:** Include Stripe dependencies for payment-related functionality.
-- **End-to-End Testing:** Use Playwright to test key user workflows, including hotel search and hotel management.
+- **Hotel Search & Filtering:** Search by destination, check-in/check-out dates, and guest capacity; refine results by max price, star rating, hotel type, and facilities; sort by star rating or nightly price.
+- **Booking & Stripe Payment Verification:** Server-side price calculation, overlapping reservation conflict detection, duplicate payment prevention, and backend Stripe PaymentIntent status/amount/currency/metadata verification.
+- **Customer Booking Management:** View personal reservations, booking status badges, and cancel eligible upcoming bookings.
+- **Hotel Owner Dashboard (`/owner-dashboard`):**
+  - **Overview:** Portfolio KPIs (total properties, active/paused listings, total bookings, upcoming check-ins/check-outs, gross booking value, customer payments, refunds, platform fees, net owner earnings), 12-month revenue chart, and property-wise performance table.
+  - **Booking Management:** Search and filter bookings across owned properties, inspect guest details and status audit trails, update booking statuses (`confirmed` → `checked_in` → `completed`), and process owner cancellations with Stripe refunds.
+  - **Properties:** View property-level occupancy and revenue metrics, pause/resume property availability, edit details, or delete properties without active upcoming bookings.
+  - **Revenue & Financial Analytics:** Daily, weekly, and monthly revenue breakdowns clearly distinguishing Customer Payments, Gross Booking Revenue, Refunds, Platform Fees (10%), Net Owner Earnings, and Actual Stripe Transfers/Payouts, plus downloadable CSV reports.
+  - **Transaction History:** Full ledger of Stripe `PaymentIntent` references, charges, refunds, and payout settlement status.
+  - **Account Settings:** Update owner profile, hospitality company name, phone contact, password, and review Stripe Connect payout requirements.
+- **Security Hardening:** HTTP-only JWT cookies, NoSQL operator sanitization, regex-escaped search queries, rate limiting, security headers, strict ownership/IDOR checks, and public PII redaction.
+
+---
 
 ## Tech Stack
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React, TypeScript, Vite |
-| Styling and UI | Tailwind CSS, Headless UI, React Icons |
-| Forms | React Hook Form |
-| Backend | Node.js, Express, TypeScript |
+| Frontend | React 18, TypeScript, Vite, React Query, React Router v6 |
+| Styling and UI | Tailwind CSS, Headless UI, React Icons, AOS |
+| Forms | React Hook Form, React Datepicker |
+| Backend | Node.js, Express, TypeScript, Express Validator |
 | Database | MongoDB, Mongoose |
-| Authentication | JWT, bcryptjs, cookie-parser |
-| Image Management | Cloudinary |
-| Payments | Stripe |
-| Testing | Playwright |
-| Deployment | Render |
+| Authentication | JWT (`jsonwebtoken`), `bcryptjs`, `cookie-parser` |
+| Image Management | Cloudinary, Multer |
+| Payments | Stripe (`stripe`, `@stripe/react-stripe-js`, `@stripe/stripe-js`) |
+| Testing | Playwright (`@playwright/test`) |
 
-## Architecture
+---
 
-The application follows a client-server architecture, separating the frontend, backend API, database layer, and browser-based tests.
+## Project Structure
 
 ```text
 BestBookingApp/
 ├── frontend/
-│   └── React + TypeScript + Vite
+│   ├── .env.example
+│   └── src/
 │       ├── components/
-│       ├── forms/
-│       ├── pages/
-│       └── contexts/
+│       │   ├── OwnerDashboard/  # Overview, Bookings, Properties, Analytics, Transactions, Settings tabs
+│       │   └── ...              # Header, SearchBar, Filters, Pagination, Cards, Toast
+│       ├── contexts/            # AppContext (Auth/Toast/Stripe) & SearchContext
+│       ├── forms/               # BookingForm, GuestInfoForm, ManageHotelForm
+│       └── pages/               # Home, Search, Detail, Booking, MyBookings, MyHotels, OwnerDashboard
 │
 ├── backend/
-│   └── Node.js + Express + TypeScript
-│       └── src/
-│           ├── routes/
-│           ├── models/
-│           └── ...
+│   ├── .env.example
+│   └── src/
+│       ├── middleware/          # Auth (JWT), RateLimiter, Security/Sanitization, ErrorHandler
+│       ├── models/              # User & Hotel (with embedded Bookings & MongoDB indexes)
+│       ├── routes/              # auth, users, hotels, my-hotels, my-bookings, owner-dashboard
+│       └── shared/              # Shared TypeScript types
 │
-└── e2e-tests/
-    └── Playwright browser tests
+├── e2e-tests/
+│   ├── .env.example
+│   └── tests/                   # Backend API, Frontend UI, and E2E Playwright specs
+│
+└── TESTING.md                   # Complete testing setup and execution guide
 ```
 
-The backend is configured to serve the built frontend assets, allowing the application to be deployed as a single production application through the backend process.
+---
 
 ## Getting Started
 
-Follow these steps to run the project locally.
-
 ### Prerequisites
 
-Make sure you have the following installed or configured:
+- [Node.js](https://nodejs.org/) (v18+ or v20+ LTS) and npm
+- MongoDB database (local or MongoDB Atlas)
+- Cloudinary account for hotel image uploads
+- Stripe account (Test mode keys `sk_test_...` and `pk_test_...`)
 
-- [Node.js](https://nodejs.org/) and npm
-- A MongoDB database or MongoDB connection string
-- A Cloudinary account for image uploads
-- Stripe API credentials if payment functionality is enabled
-- Git
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/pragyanchetia/BestBookingApp.git
-cd BestBookingApp
-```
-
-### 2. Configure the Backend
-
-Navigate to the backend directory and install the dependencies.
+### 1. Configure the Backend
 
 ```bash
 cd backend
 npm install
+cp .env.example .env
 ```
 
-Create a `.env` file in the backend directory and configure the environment variables expected by the application.
+Fill in `backend/.env`:
 
 ```env
-MONGODB_CONNECTION_STRING=
-JWT_SECRET_KEY=
+PORT=3000
+NODE_ENV=development
 FRONTEND_URL=http://localhost:5173
-
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-
-STRIPE_API_KEY=
+MONGODB_CONNECTION_STRING=mongodb://127.0.0.1:27017/best-booking-app
+JWT_SECRET_KEY=replace_with_a_strong_32_byte_random_secret_key
+COOKIE_SAME_SITE=lax
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+STRIPE_API_KEY=sk_test_your_stripe_secret_key
 ```
-
-Replace the empty values with your own credentials.
-
-Check the backend source code for any additional required environment variables. Variable names must match those referenced in the application.
 
 Start the backend development server:
 
@@ -143,124 +134,45 @@ Start the backend development server:
 npm run dev
 ```
 
-### 3. Configure and Start the Frontend
-
-Open a new terminal and navigate to the frontend directory.
+### 2. Configure and Start the Frontend
 
 ```bash
 cd frontend
 npm install
+cp .env.example .env
+```
+
+Fill in `frontend/.env`:
+
+```env
+VITE_API_BASE_URL=http://localhost:3000
+VITE_STRIPE_PUB_KEY=pk_test_your_stripe_publishable_key
+```
+
+Start the frontend development server:
+
+```bash
 npm run dev
 ```
 
-Vite will display the local development URL, typically:
+Open `http://localhost:5173` in your browser.
 
-`http://localhost:5173`
-
-Open that URL in your browser to access the application.
-
-### 4. Build for Production
-
-Build the frontend first:
+### 3. Build for Production
 
 ```bash
 cd frontend
 npm run build
-```
 
-Then build and start the backend:
-
-```bash
 cd ../backend
 npm run build
 npm start
 ```
 
-Ensure that the frontend build output directory matches the location configured in the backend's static-file serving setup.
+### 4. Testing
 
-### 5. Run End-to-End Tests
+See [TESTING.md](./TESTING.md) for complete instructions on configuring and running the Backend API, Frontend UI, and End-to-End Playwright test suites.
 
-Navigate to the test directory:
-
-```bash
-cd e2e-tests
-npm install
-npx playwright install
-```
-
-Run the tests:
-
-```bash
-npx playwright test
-```
-
-To run tests with the Playwright UI:
-
-```bash
-npx playwright test --ui
-```
-
-The Playwright configuration includes Chromium, Firefox, and WebKit projects. Ensure that the application is running, the test base URL is configured correctly, and any required test data is available.
-
-## Project Structure
-
-The following is a simplified overview of the primary application directories.
-
-```text
-BestBookingApp/
-├── frontend/
-│   └── src/
-│       ├── components/    # Search controls, filters, cards, layout
-│       ├── forms/         # Booking and hotel management forms
-│       ├── pages/         # Search, details, authentication, account
-│       └── contexts/      # Application and search state
-│
-├── backend/
-│   └── src/
-│       ├── routes/        # Authentication, users, hotels, bookings
-│       ├── models/        # Database models
-│       └── ...
-│
-└── e2e-tests/
-    └── tests/             # Browser-level test scenarios
-```
-
-## Deployment
-
-BestBookingApp is deployed on Render.
-
-- **Live application:** [https://bestbooking.onrender.com/](https://bestbooking.onrender.com/)
-- **Hosting platform:** [Render](https://render.com/)
-
-The production deployment uses the backend to serve the built frontend assets. Configure the required environment variables in the Render service settings, including the database connection, authentication secret, and any third-party service credentials required by the enabled features.
-
-For deployment troubleshooting, verify the build commands, start command, static asset paths, environment variables, and database connectivity.
-
-*Note:* The live application may take a little time to respond if the hosting service is using a free instance that has gone idle.
-
-## Key Learning Outcomes
-
-This project provides practical experience with:
-
-- Building a full-stack application using React, TypeScript, Node.js, and Express.
-- Designing and integrating REST APIs.
-- Connecting a web application to MongoDB using Mongoose.
-- Implementing authentication and protected routes.
-- Building reusable UI components and form workflows.
-- Handling image uploads with a third-party cloud service.
-- Structuring frontend and backend code for maintainability.
-- Testing browser workflows with Playwright.
-- Building and deploying a full-stack application.
-
-## Future Improvements
-
-Potential enhancements include:
-
-- Improving booking availability and reservation validation.
-- Completing and testing the end-to-end payment workflow.
-- Adding automated test coverage for authentication and booking operations.
-- Improving error handling, loading states, and accessibility.
-- Adding booking confirmation notifications and an administrative dashboard.
+---
 
 ## Author
 
@@ -268,7 +180,3 @@ Potential enhancements include:
 
 - GitHub: [@pragyanchetia](https://github.com/pragyanchetia)
 - Live Project: [BestBookingApp](https://bestbooking.onrender.com/)
-
----
-
-*Built with React, TypeScript, Node.js, Express, and MongoDB.*

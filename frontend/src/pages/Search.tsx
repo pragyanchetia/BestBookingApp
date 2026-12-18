@@ -1,6 +1,6 @@
 import { useQuery } from "react-query";
 import { useSearchContext } from "../contexts/SearchContext";
-import * as apiClient from '../api-client';
+import * as apiClient from "../api-client";
 import { useState } from "react";
 import SearchResultsCard from "../components/SearchResultCard";
 import Pagination from "../components/Pagination";
@@ -9,10 +9,8 @@ import FacilitiesFilter from "../components/FacilitiesFilter";
 import HotelTypesFilter from "../components/HotelTypesFilter";
 import PriceFilter from "../components/PriceFilter";
 
-
 const Search = () => {
     const search = useSearchContext();
-    console.log(search);
     const [page, setPage] = useState<number>(1);
     const [selectedStars, setSelectedStars] = useState<string[]>([]);
     const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
@@ -27,109 +25,181 @@ const Search = () => {
         adultCount: search.adultCount.toString(),
         childCount: search.childCount.toString(),
         page: page.toString(),
-        stars: selectedStars, 
+        stars: selectedStars,
         types: selectedHotelTypes,
         facilities: selectedFacilities,
         maxPrice: selectedPrice?.toString(),
         sortOption,
     };
-    
-    const { data: hotelData } = useQuery(["searchHotels", searchParams], () =>
+
+    const {
+        data: hotelData,
+        isLoading,
+        isError,
+    } = useQuery(["searchHotels", searchParams], () =>
         apiClient.searchHotels(searchParams)
     );
 
     const handleStarsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const starRating = event.target.value;
-    
+        setPage(1);
         setSelectedStars((prevStars) =>
-          event.target.checked
-            ? [...prevStars, starRating]
-            : prevStars.filter((star) => star !== starRating)
+            event.target.checked
+                ? [...prevStars, starRating]
+                : prevStars.filter((star) => star !== starRating)
         );
-      };
-      
-      const handleFacilityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const facility = event.target.value;
-    
-        setSelectedFacilities((prevFacilities) =>
-          event.target.checked
-            ? [...prevFacilities, facility]
-            : prevFacilities.filter((prevFacility) => prevFacility !== facility)
-        );
-      };
+    };
 
-      const handleHotelTypeChange = (
+    const handleFacilityChange = (
         event: React.ChangeEvent<HTMLInputElement>
-      ) => {
-        const hotelType = event.target.value;
-    
-        setSelectedHotelTypes((prevHotelTypes) =>
-          event.target.checked
-            ? [...prevHotelTypes, hotelType]
-            : prevHotelTypes.filter((hotel) => hotel !== hotelType)
+    ) => {
+        const facility = event.target.value;
+        setPage(1);
+        setSelectedFacilities((prevFacilities) =>
+            event.target.checked
+                ? [...prevFacilities, facility]
+                : prevFacilities.filter(
+                      (prevFacility) => prevFacility !== facility
+                  )
         );
-      };
+    };
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-5">
-        <div className="rounded-lg border border-slate-300 p-5 h-fit block lg:sticky top-10">
-            <div className="space-y-5">
-                <h3 className="text-lg font-semibold border-b border-slate-300 pb-4">
-                    Filter By:
-                </h3>
-                <StarRatingFilter
-                    selectedStars={selectedStars}
-                    onChange={handleStarsChange}
-                />
-                <FacilitiesFilter
-                     selectedFacilities={selectedFacilities}
-                     onChange={handleFacilityChange}
-                />
-                 <HotelTypesFilter
-                    selectedHotelTypes={selectedHotelTypes}
-                    onChange={handleHotelTypeChange}
-                /> 
-                <PriceFilter
-                    selectedPrice={selectedPrice}
-                    onChange={(value?: number) => setSelectedPrice(value)}
-                />
+    const handleHotelTypeChange = (
+        event: React.ChangeEvent<HTMLInputElement>
+    ) => {
+        const hotelType = event.target.value;
+        setPage(1);
+        setSelectedHotelTypes((prevHotelTypes) =>
+            event.target.checked
+                ? [...prevHotelTypes, hotelType]
+                : prevHotelTypes.filter((hotel) => hotel !== hotelType)
+        );
+    };
+
+    const handlePriceChange = (value?: number) => {
+        setPage(1);
+        setSelectedPrice(value);
+    };
+
+    const handleSortChange = (value: string) => {
+        setPage(1);
+        setSortOption(value);
+    };
+
+    const handleResetFilters = () => {
+        setSelectedStars([]);
+        setSelectedFacilities([]);
+        setSelectedHotelTypes([]);
+        setSelectedPrice(undefined);
+        setSortOption("");
+        setPage(1);
+    };
+
+    const hasActiveFilters =
+        selectedStars.length > 0 ||
+        selectedFacilities.length > 0 ||
+        selectedHotelTypes.length > 0 ||
+        selectedPrice !== undefined ||
+        sortOption !== "";
+
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-5">
+            <div className="rounded-lg border border-slate-300 p-5 h-fit block lg:sticky top-10">
+                <div className="space-y-5">
+                    <div className="flex justify-between items-center border-b border-slate-300 pb-4">
+                        <h3 className="text-lg font-semibold">Filter By:</h3>
+                        {hasActiveFilters && (
+                            <button
+                                type="button"
+                                onClick={handleResetFilters}
+                                className="text-xs text-blue-600 hover:underline font-semibold"
+                            >
+                                Reset All
+                            </button>
+                        )}
+                    </div>
+                    <StarRatingFilter
+                        selectedStars={selectedStars}
+                        onChange={handleStarsChange}
+                    />
+                    <FacilitiesFilter
+                        selectedFacilities={selectedFacilities}
+                        onChange={handleFacilityChange}
+                    />
+                    <HotelTypesFilter
+                        selectedHotelTypes={selectedHotelTypes}
+                        onChange={handleHotelTypeChange}
+                    />
+                    <PriceFilter
+                        selectedPrice={selectedPrice}
+                        onChange={handlePriceChange}
+                    />
+                </div>
+            </div>
+
+            <div className="flex flex-col gap-5">
+                <div className="flex flex-col space-y-2 sm:flex-row justify-between items-center">
+                    <span className="text-xl font-bold">
+                        {hotelData?.pagination.total ?? 0} Hotels found
+                        {search.destination ? ` in ${search.destination}` : ""}
+                    </span>
+                    <select
+                        aria-label="Sort By"
+                        value={sortOption}
+                        onChange={(event) =>
+                            handleSortChange(event.target.value)
+                        }
+                        className="p-2 border rounded-md"
+                    >
+                        <option value="">Sort By</option>
+                        <option value="starRating">Star Rating</option>
+                        <option value="pricePerNightAsc">
+                            Price Per Night (low to high)
+                        </option>
+                        <option value="pricePerNightDesc">
+                            Price Per Night (high to low)
+                        </option>
+                    </select>
+                </div>
+
+                {isLoading && (
+                    <div className="p-8 text-center text-slate-600 border rounded-lg">
+                        Loading hotels...
+                    </div>
+                )}
+
+                {isError && (
+                    <div
+                        role="alert"
+                        className="p-8 text-center text-red-600 border border-red-300 bg-red-50 rounded-lg"
+                    >
+                        Unable to load hotel search results. Please try again.
+                    </div>
+                )}
+
+                {!isLoading &&
+                    !isError &&
+                    hotelData &&
+                    hotelData.data.length === 0 && (
+                        <div className="p-8 text-center text-slate-600 border rounded-lg">
+                            No hotels match your current search or filter
+                            criteria.
+                        </div>
+                    )}
+
+                {hotelData?.data.map((hotel) => (
+                    <SearchResultsCard key={hotel._id} hotel={hotel} />
+                ))}
+                <div>
+                    <Pagination
+                        page={hotelData?.pagination.page || 1}
+                        pages={hotelData?.pagination.pages || 1}
+                        onPageChange={(newPage) => setPage(newPage)}
+                    />
+                </div>
             </div>
         </div>
+    );
+};
 
-        <div className="flex flex-col gap-5 ">
-            <div className="flex flex-col space-y-2 sm:flex-row justify-between items-center">
-                <span className="text-xl font-bold">
-                    {hotelData?.pagination.total} Hotels found
-                    {search.destination ? ` in ${search.destination}`: ""}
-                </span>
-                <select
-                    value={sortOption}
-                    onChange={(event) => setSortOption(event.target.value)}
-                    className="p-2 border rounded-md"
-                >
-                    <option value="">Sort By</option>
-                    <option value="starRating">Star Rating</option>
-                    <option value="pricePerNightAsc">
-                    Price Per Night (low to high)
-                    </option>
-                    <option value="pricePerNightDesc">
-                    Price Per Night (high to low)
-                    </option>
-                </select>
-            </div>
-            {hotelData?.data.map((hotel) => (
-                <SearchResultsCard hotel={hotel}/>
-            ))} 
-            <div>
-                <Pagination
-                    page={hotelData?.pagination.page || 1}
-                    pages={Math.ceil(Number(hotelData?.pagination.total)/5) || 1}
-                    onPageChange={(page) => setPage(page)}
-                />
-            </div>
-        </div>
-    </div>
-  )
-}
-
-export default Search
+export default Search;

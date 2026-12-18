@@ -7,20 +7,20 @@ interface Props {
     children: React.ReactNode;
 }
 
-const Layout = ({children}: Props) => {
+const Layout = ({ children }: Props) => {
     return (
-        <div className="flex flex-col min-h-screen">
+        <div className="flex flex-col min-h-screen bg-slate-50/40">
             <Header />
-            <Hero/>
-            <div className="container mx-auto">
+            <Hero />
+            <div className="container mx-auto px-4 sm:px-6">
                 <SearchBar />
             </div>
-            <div className="container mx-auto py-10 flex-1">
+            <div className="container mx-auto px-4 sm:px-6 py-8 flex-1">
                 {children}
             </div>
-            <Footer/>
+            <Footer />
         </div>
-    )
+    );
 };
 
 export default Layout;

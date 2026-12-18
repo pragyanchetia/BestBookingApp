@@ -1,9 +1,16 @@
 {
   "name": "e2e-tests",
   "version": "1.0.0",
-  "description": "",
+  "description": "Unit, Backend API, Frontend UI, and End-to-End Playwright test suite for BestBookingApp",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:unit": "playwright test tests/unit-tests.spec.ts",
+    "test:backend": "playwright test tests/backend-api.spec.ts",
+    "test:frontend": "playwright test tests/frontend-flows.spec.ts",
+    "test:e2e": "playwright test tests/auth.spec.ts tests/manage-hotels.spec.ts tests/search-hotels.spec.ts tests/owner-dashboard-e2e.spec.ts",
+    "test:ui": "playwright test --ui"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
